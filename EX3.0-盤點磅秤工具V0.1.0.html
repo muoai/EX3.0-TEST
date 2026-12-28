@@ -1,0 +1,2679 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EX3.0-盤點磅秤工具V0.1.0</title>
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --surface: #fcfbf7;
+    --surface-alt: #efeae0;
+    --card: #ffffff;
+    --text: #1e2722;
+    --text-muted: #526058;
+    --border: #d9d2c4;
+    --primary: #2e5a44;
+    --primary-hover: #234735;
+    --primary-soft: #e6efe9;
+    --accent: #b45309;
+    --accent-soft: #fef3c7;
+    --danger: #9f2a2a;
+    --danger-soft: #fdecec;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(30, 39, 34, 0.06);
+    --font-scale: 1;
+    --base-font: 17px;
+  }
+
+  body.dark-eye {
+    --bg: #1c221f;
+    --surface: #232a26;
+    --surface-alt: #2b342f;
+    --card: #262e29;
+    --text: #edf1ec;
+    --text-muted: #b3bfb7;
+    --border: #3d4a43;
+    --primary: #5aa37e;
+    --primary-hover: #6cb48f;
+    --primary-soft: #22382c;
+    --accent: #eab308;
+    --accent-soft: #3a3217;
+    --danger: #f08080;
+    --danger-soft: #3d2222;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: calc(var(--base-font) * var(--font-scale));
+  }
+
+  body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    padding-bottom: 3rem;
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+
+  /* Header & Collapsible Toolbar */
+  .app-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 0.02em;
+  }
+
+  .brand p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .toolbar-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.45rem;
+  }
+
+  .toolbar-toggle-btn {
+    background: var(--surface);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 0.42rem 0.95rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    box-shadow: var(--shadow);
+  }
+
+  .toolbar-toggle-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .toolbar-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.5rem 0.7rem;
+    box-shadow: var(--shadow);
+  }
+
+  .toolbar-panel.collapsed {
+    display: none;
+  }
+
+  .tool-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-right: 0.45rem;
+    border-right: 1px solid var(--border);
+  }
+
+  .tool-group:last-child {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .tool-label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-right: 0.2rem;
+  }
+
+  .mini-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.28rem 0.55rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mini-btn:hover {
+    border-color: var(--primary);
+  }
+
+  .mini-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .lock-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: var(--surface-alt);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 0.28rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .lock-btn.unlocked {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+
+  /* Cards & Grid */
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.15rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    margin: 0 0 0.85rem;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--primary);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .badge.warn {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .badge.danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  /* Mode Switch */
+  .mode-switch {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .mode-option {
+    position: relative;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 0.7rem 0.9rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+    color: var(--text);
+  }
+
+  .mode-option:hover {
+    border-color: var(--primary);
+  }
+
+  .mode-option.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .mode-option strong {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--primary);
+  }
+
+  .mode-option span {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+  }
+
+  /* Form Grid */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.85rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .field label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .field .hint {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  input[type="number"],
+  input[type="text"],
+  select {
+    width: 100%;
+    padding: 0.58rem 0.72rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    min-height: 44px;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+    background: var(--card);
+  }
+
+  /* KPI Summary Row */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .kpi-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.78rem 0.9rem;
+  }
+
+  .kpi-box.highlight {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+  }
+
+  .kpi-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .kpi-value {
+    font-size: 1.38rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-top: 0.15rem;
+    word-break: break-word;
+  }
+
+  .kpi-box.highlight .kpi-value {
+    color: var(--primary);
+  }
+
+  .kpi-sub {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 0.1rem;
+  }
+
+  /* Formula banner */
+  .formula-bar {
+    margin-top: 0.85rem;
+    background: var(--surface-alt);
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.86rem;
+    color: var(--text);
+    overflow-x: auto;
+  }
+
+  /* Single-piece weight calculator module */
+  .uw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+    align-items: start;
+  }
+
+  .input-unit-group {
+    display: flex;
+    gap: 0.4rem;
+    align-items: stretch;
+  }
+
+  .input-unit-group input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .unit-pill-switch {
+    display: inline-flex;
+    flex: 0 0 auto;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .unit-pill-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 800;
+    font-size: 0.82rem;
+    padding: 0 0.62rem;
+    cursor: pointer;
+    min-width: 42px;
+    min-height: 44px;
+    font-family: inherit;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .unit-pill-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .uw-field-solved input,
+  .uw-solved-box {
+    background: var(--primary-soft) !important;
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
+  }
+
+  .uw-solve-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .uw-solve-label {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 0.2rem;
+  }
+
+  /* Digital Scale Module */
+  .scale-lcd {
+    background: #1d2b24;
+    color: #d7f5e1;
+    border: 3px solid #2e5a44;
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+    margin-bottom: 0.9rem;
+  }
+
+  .scale-indicators {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+
+  .scale-led-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .scale-led {
+    padding: 0.16rem 0.5rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #6d8578;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .scale-led.on {
+    background: #2f7a53;
+    color: #e9fff1;
+    border-color: #6ee7a8;
+    box-shadow: 0 0 8px rgba(110, 231, 168, 0.45);
+  }
+
+  .scale-led.warn.on {
+    background: #8a5a10;
+    color: #fff6d6;
+    border-color: #fbbf24;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+  }
+
+  .scale-screens {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .scale-screen-box {
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(110, 231, 168, 0.2);
+    border-radius: 10px;
+    padding: 0.55rem 0.75rem;
+    text-align: right;
+  }
+
+  .scale-screen-box.main {
+    border-color: rgba(110, 231, 168, 0.45);
+  }
+
+  .scale-screen-label {
+    font-size: 0.72rem;
+    color: #9ec0ac;
+    font-weight: 700;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .scale-digit {
+    font-family: "Consolas", "SFMono-Regular", "Menlo", monospace;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: #d7f5e1;
+    letter-spacing: 0.02em;
+    margin-top: 0.15rem;
+    word-break: break-all;
+  }
+
+  .scale-screen-box.main .scale-digit {
+    color: #7ef2ab;
+    font-size: 2.3rem;
+  }
+
+  .scale-controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+    align-items: end;
+    margin-bottom: 0.75rem;
+  }
+
+  .scale-key-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.55rem;
+  }
+
+  .scale-serial-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    font-size: 0.84rem;
+  }
+
+  .scale-serial-raw {
+    font-family: "Consolas", monospace;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-left: auto;
+  }
+
+  /* Two-column Converter */
+  .converter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  .result-banner {
+    margin-top: 0.85rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: var(--primary-soft);
+    border: 1.5px solid var(--primary);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .result-banner .big-num {
+    font-size: 1.7rem;
+    font-weight: 900;
+    color: var(--primary);
+    line-height: 1.2;
+  }
+
+  .result-banner .meta {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 0.8rem;
+  }
+
+  .btn {
+    border: 1.5px solid transparent;
+    border-radius: 10px;
+    padding: 0.58rem 1rem;
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 44px;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    transition: background-color 0.15s ease, transform 0.05s ease;
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .btn-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Quick Preset Chips */
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.45rem;
+  }
+
+  .chip {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.2rem 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* Tables */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    background: var(--card);
+  }
+
+  thead {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  th, td {
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  th:first-child, td:first-child,
+  th.text-left, td.text-left {
+    text-align: left;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--surface);
+  }
+
+  tbody tr.highlight-row {
+    background: var(--primary-soft);
+    font-weight: 800;
+  }
+
+  tfoot tr {
+    background: var(--surface-alt);
+    font-weight: 800;
+  }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .tab-btn {
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1.5px dashed var(--border);
+  }
+
+  /* Toast & Modal */
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e2722;
+    color: #fff;
+    padding: 0.6rem 1.15rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 999;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 1000;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--card);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    max-width: 420px;
+    width: 100%;
+    padding: 1.2rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .modal h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+    color: var(--danger);
+  }
+
+  .modal p {
+    margin: 0 0 1rem;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  .error-inline {
+    color: var(--danger);
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-top: 0.4rem;
+    display: none;
+  }
+
+  .error-inline.show {
+    display: block;
+  }
+
+  /* Print */
+  @media print {
+    .toolbar-wrap,
+    .btn-row,
+    .chip-row,
+    .no-print,
+    .del-col {
+      display: none !important;
+    }
+    body {
+      background: #fff;
+      color: #000;
+      padding: 0;
+    }
+    .card {
+      box-shadow: none;
+      border-color: #999;
+      break-inside: avoid;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .container {
+      padding: 0.7rem;
+    }
+    .toolbar-wrap {
+      align-items: flex-start;
+      width: 100%;
+    }
+    .result-banner .meta {
+      text-align: left;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="app-header">
+    <div class="brand">
+      <h1>⚖️ EX3.0-盤點磅秤工具V0.1.0</h1>
+      <p>純離線單檔｜基準單重校準、扣皮重雙向換算與盤點紀錄</p>
+    </div>
+
+    <div class="toolbar-wrap no-print">
+      <button type="button" id="toolbarToggleBtn" class="toolbar-toggle-btn" aria-expanded="true">
+        <span>🛠️</span><span id="toolbarToggleText">收合工具列</span>
+      </button>
+      <div id="toolbarPanel" class="toolbar-panel">
+        <div class="tool-group">
+          <span class="tool-label">字級</span>
+          <button type="button" class="mini-btn zoom-btn active" data-scale="1">100%</button>
+          <button type="button" class="mini-btn zoom-btn" data-scale="1.12">112%</button>
+          <button type="button" class="mini-btn zoom-btn" data-scale="1.25">125%</button>
+          <button type="button" class="mini-btn zoom-btn" data-scale="1.35">135%</button>
+        </div>
+        <div class="tool-group">
+          <button type="button" id="themeToggleBtn" class="mini-btn">🌙 深色護眼</button>
+        </div>
+        <div class="tool-group">
+          <button type="button" id="lockToggleBtn" class="lock-btn" title="預設鎖定，防止誤刪紀錄">
+            <span id="lockIcon">🔒</span><span id="lockText">清空鎖定中</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. 基準設定 -->
+  <section class="card" aria-label="基準校準設定">
+    <div class="card-title">
+      <span>1. 基準單重設定</span>
+      <span id="unitStatusBadge" class="badge">基準模式 A：實測 484 件</span>
+    </div>
+
+    <div class="mode-switch" role="radiogroup" aria-label="基準總重定義">
+      <button type="button" class="mode-option active" data-mode="actual" id="modeActualBtn">
+        <strong>模式 A：總重 ＝ 實際點收數量</strong>
+        <span>例：2.77 是「實際 484 件」秤出來的重量</span>
+      </button>
+      <button type="button" class="mode-option" data-mode="nominal" id="modeNominalBtn">
+        <strong>模式 B：總重 ＝ 標示滿包總數</strong>
+        <span>例：2.77 是「標準 500 件」滿包時的重量</span>
+      </button>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="nominalQtyInput">標示單包總數（件）</label>
+        <input type="number" id="nominalQtyInput" min="1" step="1" value="500" inputmode="numeric">
+        <span class="hint">包裝或工單上的標準件數</span>
+      </div>
+
+      <div class="field">
+        <label for="actualQtyInput">實際點收數量（件）</label>
+        <input type="number" id="actualQtyInput" min="1" step="1" value="484" inputmode="numeric">
+        <span class="hint">模式 A 計算單重時使用</span>
+      </div>
+
+      <div class="field">
+        <label for="baseWeightInput">單包總重（含袋）</label>
+        <input type="number" id="baseWeightInput" min="0.0001" step="any" value="2.77" inputmode="decimal">
+        <span class="hint" id="baseWeightHint">目前作為 484 件實測總重</span>
+      </div>
+
+      <div class="field">
+        <label for="tareWeightInput">空袋皮重（選填）</label>
+        <input type="number" id="tareWeightInput" min="0" step="any" value="0" inputmode="decimal">
+        <span class="hint">有秤空袋時填入，自動扣除</span>
+      </div>
+
+      <div class="field">
+        <label for="unitSelect">重量單位</label>
+        <select id="unitSelect">
+          <option value="kg" selected>公斤 (kg)</option>
+          <option value="g">公克 (g)</option>
+          <option value="catty">台斤 (600g)</option>
+          <option value="lb">磅 (lb)</option>
+        </select>
+        <span class="hint">全頁自動同步單位</span>
+      </div>
+    </div>
+
+    <div id="baseError" class="error-inline">請確認基準件數大於 0，且單包淨重（總重 - 空袋重）大於 0。</div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box highlight">
+        <div class="kpi-label">單件平均淨重</div>
+        <div class="kpi-value" id="kpiUnitWeight">—</div>
+        <div class="kpi-sub" id="kpiUnitWeightGram">—</div>
+      </div>
+
+      <div class="kpi-box">
+        <div class="kpi-label">反推係數（每 1 單位）</div>
+        <div class="kpi-value" id="kpiFactor">—</div>
+        <div class="kpi-sub" id="kpiFactorSub">數量 = 淨重 × 此係數</div>
+      </div>
+
+      <div class="kpi-box">
+        <div class="kpi-label" id="kpiCompareLabel">滿包 500 件理論重</div>
+        <div class="kpi-value" id="kpiCompareWeight">—</div>
+        <div class="kpi-sub" id="kpiCompareSub">含空袋皮重</div>
+      </div>
+
+      <div class="kpi-box">
+        <div class="kpi-label">點收差異（相對標示）</div>
+        <div class="kpi-value" id="kpiDiff">—</div>
+        <div class="kpi-sub" id="kpiDiffSub">—</div>
+      </div>
+    </div>
+
+    <div class="formula-bar" id="formulaBar">
+      <strong>目前公式：</strong> —
+    </div>
+  </section>
+
+  <!-- 單件重量計算模組 -->
+  <section class="card" aria-label="單件重量計算模組">
+    <div class="card-title">
+      <span>單件重量計算模組</span>
+      <span id="uwStatusBadge" class="badge">目前計算：合計數量</span>
+    </div>
+
+    <div class="uw-solve-bar no-print" role="group" aria-label="選擇計算目標">
+      <span class="uw-solve-label">計算目標：</span>
+      <button type="button" class="tab-btn uw-mode-btn active" data-uw-mode="qty">算合計數量</button>
+      <button type="button" class="tab-btn uw-mode-btn" data-uw-mode="total">算總重量</button>
+      <button type="button" class="tab-btn uw-mode-btn" data-uw-mode="single">算單件重量</button>
+    </div>
+
+    <div class="uw-grid">
+      <div class="field" id="uwSingleWrap">
+        <label for="uwSingleInput">[單件重量]：</label>
+        <div class="input-unit-group">
+          <input type="number" id="uwSingleInput" min="0" step="any" value="5.723" inputmode="decimal">
+          <div class="unit-pill-switch" role="group" aria-label="單件重量單位">
+            <button type="button" class="unit-pill-btn uw-single-unit active" data-unit="g">G</button>
+            <button type="button" class="unit-pill-btn uw-single-unit" data-unit="kg">KG</button>
+          </div>
+        </div>
+        <span class="hint" id="uwSingleHint">＝ 0.005723 KG</span>
+      </div>
+
+      <div class="field" id="uwTotalWrap">
+        <label for="uwTotalInput">[總重量]：</label>
+        <div class="input-unit-group">
+          <input type="number" id="uwTotalInput" min="0" step="any" value="2.77" inputmode="decimal">
+          <div class="unit-pill-switch" role="group" aria-label="總重量單位">
+            <button type="button" class="unit-pill-btn uw-total-unit" data-unit="g">G</button>
+            <button type="button" class="unit-pill-btn uw-total-unit active" data-unit="kg">KG</button>
+          </div>
+        </div>
+        <span class="hint" id="uwTotalHint">＝ 2,770 G</span>
+      </div>
+
+      <div class="field uw-field-solved" id="uwQtyWrap">
+        <label for="uwQtyInput">[合計數量]：</label>
+        <input type="number" id="uwQtyInput" min="0" step="any" value="484" inputmode="decimal" readonly>
+        <span class="hint" id="uwQtyHint">四捨五入：484 件（未取整：484.01）</span>
+      </div>
+    </div>
+
+    <div class="formula-bar" id="uwFormulaBar">
+      <strong>計算結果：</strong> —
+    </div>
+
+    <div class="btn-row no-print">
+      <button type="button" id="uwSyncFromBaseBtn" class="btn btn-secondary">↙ 帶入上方基準單重與總重</button>
+      <button type="button" id="uwAddRecordBtn" class="btn btn-primary">➕ 加入盤點紀錄</button>
+      <button type="button" id="uwCopyBtn" class="btn btn-secondary">📋 複製計算結果</button>
+    </div>
+  </section>
+
+  <!-- 電子磅秤模組 -->
+  <section class="card" aria-label="電子磅秤模組">
+    <div class="card-title">
+      <span>電子磅秤模組（計數秤／序列埠連線）</span>
+      <span id="scaleConnBadge" class="badge">模擬手動模式</span>
+    </div>
+
+    <div class="scale-lcd" aria-live="polite">
+      <div class="scale-indicators">
+        <div class="scale-led-group">
+          <span id="scaleLedStable" class="scale-led on">STABLE 穩定</span>
+          <span id="scaleLedZero" class="scale-led">ZERO 歸零</span>
+          <span id="scaleLedTare" class="scale-led warn">TARE 扣重</span>
+          <span id="scaleLedNet" class="scale-led">NET 淨重</span>
+        </div>
+        <span id="scaleModeTag">UNIT: KG</span>
+      </div>
+
+      <div class="scale-screens">
+        <div class="scale-screen-box main">
+          <div class="scale-screen-label">
+            <span>重量 WEIGHT</span>
+            <span id="scaleGrossSub">毛重 2.770 KG</span>
+          </div>
+          <div class="scale-digit" id="scaleLcdWeight">2.770</div>
+        </div>
+
+        <div class="scale-screen-box">
+          <div class="scale-screen-label">
+            <span>數量 COUNT</span>
+            <span>PCS</span>
+          </div>
+          <div class="scale-digit" id="scaleLcdQty">484</div>
+        </div>
+
+        <div class="scale-screen-box">
+          <div class="scale-screen-label">
+            <span>單重 UNIT WT</span>
+            <span id="scaleUwUnitSub">G/PCS</span>
+          </div>
+          <div class="scale-digit" id="scaleLcdUw">5.723</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scale-controls-grid">
+      <div class="field">
+        <label for="scaleGrossInput">目前毛重讀值（<span id="scaleInputUnitLabel">KG</span>）</label>
+        <div class="input-unit-group">
+          <input type="number" id="scaleGrossInput" min="0" step="any" value="2.77" inputmode="decimal">
+          <div class="unit-pill-switch" role="group" aria-label="電子磅秤單位">
+            <button type="button" class="unit-pill-btn scale-unit-btn" data-unit="g">G</button>
+            <button type="button" class="unit-pill-btn scale-unit-btn active" data-unit="kg">KG</button>
+          </div>
+        </div>
+        <div class="chip-row no-print">
+          <button type="button" class="chip scale-nudge-btn" data-delta-g="10">+10 G</button>
+          <button type="button" class="chip scale-nudge-btn" data-delta-g="100">+100 G</button>
+          <button type="button" class="chip scale-nudge-btn" data-delta-g="1000">+1 KG</button>
+          <button type="button" class="chip scale-nudge-btn" data-delta-g="-10">-10 G</button>
+          <button type="button" class="chip scale-nudge-pcs" data-pcs="1">+1 件</button>
+          <button type="button" class="chip scale-nudge-pcs" data-pcs="10">+10 件</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="scaleTareInput">扣重皮重（<span id="scaleTareUnitLabel">KG</span>）</label>
+        <input type="number" id="scaleTareInput" min="0" step="any" value="0" inputmode="decimal">
+        <span class="hint" id="scaleTareHint">目前淨重：2.770 KG</span>
+      </div>
+
+      <div class="field">
+        <label for="scaleUwInput">單件重量（G/件）</label>
+        <input type="number" id="scaleUwInput" min="0.0001" step="any" value="5.723" inputmode="decimal">
+        <span class="hint">可手動輸入或一鍵同步基準</span>
+      </div>
+    </div>
+
+    <div class="btn-row no-print" style="margin-top:0.3rem;">
+      <button type="button" id="scaleTareBtn" class="btn btn-secondary">⚖️ TARE 扣重</button>
+      <button type="button" id="scaleZeroBtn" class="btn btn-secondary">0️⃣ ZERO 歸零</button>
+      <button type="button" id="scaleClearTareBtn" class="btn btn-secondary">清除皮重</button>
+      <button type="button" id="scaleSyncUwBtn" class="btn btn-secondary">↙ 同步基準單重</button>
+      <button type="button" id="scaleRecordBtn" class="btn btn-primary">✔ 記秤／加入紀錄</button>
+      <button type="button" id="scaleCopyBtn" class="btn btn-secondary">📋 複製讀值</button>
+    </div>
+
+    <div class="scale-serial-bar no-print">
+      <label for="scaleBaudSelect" style="font-weight:700;">鮑率：</label>
+      <select id="scaleBaudSelect" style="width:auto; min-width:105px; min-height:38px; padding:0.25rem 0.5rem; font-size:0.86rem;">
+        <option value="9600" selected>9600</option>
+        <option value="2400">2400</option>
+        <option value="4800">4800</option>
+        <option value="19200">19200</option>
+      </select>
+      <button type="button" id="scaleConnectBtn" class="btn btn-secondary" style="min-height:38px; padding:0.35rem 0.85rem; font-size:0.85rem;">🔌 連接實體電子秤（Serial）</button>
+      <span id="scaleSerialMsg" style="color:var(--text-muted); font-size:0.82rem;">未連線（可直接使用上方模擬／手動輸入）</span>
+      <span id="scaleSerialRaw" class="scale-serial-raw"></span>
+    </div>
+  </section>
+
+  <!-- 2. 雙向即時換算 -->
+  <div class="converter-grid">
+    <!-- 重量 -> 數量 -->
+    <section class="card" aria-label="重量反推數量">
+      <div class="card-title">
+        <span>2A. 重量 → 反推數量</span>
+        <span class="badge">常用盤點</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="calcWeightInput">新秤得總重（<span class="unit-label">kg</span>）</label>
+          <input type="number" id="calcWeightInput" min="0" step="any" value="2.77" inputmode="decimal">
+          <div class="chip-row">
+            <button type="button" class="chip" id="fillBaseWeightBtn">帶入基準重</button>
+            <button type="button" class="chip" id="fillFullWeightBtn">帶入滿包理論重</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="roundModeSelect">取整數方式</label>
+          <select id="roundModeSelect">
+            <option value="round" selected>四捨五入（整數件）</option>
+            <option value="floor">無條件捨去（保守）</option>
+            <option value="ceil">無條件進位</option>
+            <option value="exact">保留 2 位小數</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top: 0.7rem;">
+        <label for="recordNoteInput">批號／備註（加入紀錄時使用）</label>
+        <input type="text" id="recordNoteInput" placeholder="例：A01 藍袋、客戶退貨包...">
+      </div>
+
+      <div class="result-banner">
+        <div>
+          <div class="kpi-label">推算實際數量</div>
+          <div class="big-num" id="calcQtyResult">—</div>
+        </div>
+        <div class="meta">
+          <div id="calcNetWeightMeta">淨重：—</div>
+          <div id="calcRawQtyMeta">未取整：—</div>
+          <div id="calcDiffMeta">與滿包差：—</div>
+        </div>
+      </div>
+
+      <div class="btn-row no-print">
+        <button type="button" id="addRecordBtn" class="btn btn-primary">➕ 加入盤點紀錄</button>
+        <button type="button" id="copyResultBtn" class="btn btn-secondary">📋 複製結果</button>
+      </div>
+    </section>
+
+    <!-- 數量 -> 重量 -->
+    <section class="card" aria-label="數量推算重量">
+      <div class="card-title">
+        <span>2B. 數量 → 推算理論重量</span>
+        <span class="badge">分裝／備料</span>
+      </div>
+
+      <div class="field">
+        <label for="calcQtyInput">目標件數（件）</label>
+        <input type="number" id="calcQtyInput" min="0" step="1" value="500" inputmode="numeric">
+        <div class="chip-row">
+          <button type="button" class="chip qty-chip" data-qty="50">50 件</button>
+          <button type="button" class="chip qty-chip" data-qty="100">100 件</button>
+          <button type="button" class="chip qty-chip" data-qty="250">250 件</button>
+          <button type="button" class="chip qty-chip" data-qty="484">484 件</button>
+          <button type="button" class="chip qty-chip" data-qty="500">500 件</button>
+          <button type="button" class="chip qty-chip" data-qty="1000">1000 件</button>
+        </div>
+      </div>
+
+      <div class="result-banner" style="margin-top: 1rem;">
+        <div>
+          <div class="kpi-label">理論總重（含空袋皮重）</div>
+          <div class="big-num" id="calcWeightResult">—</div>
+        </div>
+        <div class="meta">
+          <div id="calcWeightNetMeta">純零件淨重：—</div>
+          <div id="calcWeightGramMeta">換算公克：—</div>
+        </div>
+      </div>
+
+      <div class="btn-row no-print">
+        <button type="button" id="copyWeightBtn" class="btn btn-secondary">📋 複製重量</button>
+        <button type="button" id="resetDefaultBtn" class="btn btn-secondary">↺ 還原 500／484／2.77 預設值</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 3. 快速對照表 -->
+  <section class="card" aria-label="快速對照表">
+    <div class="card-title">
+      <span>3. 快速對照表</span>
+      <div class="tab-bar no-print" style="margin-bottom:0;">
+        <button type="button" class="tab-btn active" data-tab="byQty">依件數查重量</button>
+        <button type="button" class="tab-btn" data-tab="byWeight">依重量查件數</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="refTable">
+        <thead id="refTableHead"></thead>
+        <tbody id="refTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. 盤點紀錄 -->
+  <section class="card" aria-label="盤點紀錄表">
+    <div class="card-title">
+      <span>4. 盤點紀錄（自動儲存於本機）</span>
+      <span id="recordCountBadge" class="badge">共 0 筆</span>
+    </div>
+
+    <div id="recordTableWrap" class="table-wrap" style="display:none;">
+      <table>
+        <thead>
+          <tr>
+            <th class="text-left">時間</th>
+            <th class="text-left">批號／備註</th>
+            <th>實測總重</th>
+            <th>淨重</th>
+            <th>反推件數</th>
+            <th>與滿包差</th>
+            <th class="del-col no-print">操作</th>
+          </tr>
+        </thead>
+        <tbody id="recordTableBody"></tbody>
+        <tfoot id="recordTableFoot"></tfoot>
+      </table>
+    </div>
+
+    <div id="recordEmptyState" class="empty-state">
+      尚無盤點紀錄。請在「2A. 重量 → 反推數量」輸入實測重量後，點擊「➕ 加入盤點紀錄」。
+    </div>
+
+    <div class="btn-row no-print">
+      <button type="button" id="exportMdBtn" class="btn btn-secondary">📝 匯出 Markdown (.md)</button>
+      <button type="button" id="exportCsvBtn" class="btn btn-secondary">📊 匯出 CSV</button>
+      <button type="button" id="exportJsonBtn" class="btn btn-secondary">💾 匯出 JSON 備份</button>
+      <button type="button" id="importJsonBtn" class="btn btn-secondary">📂 載入 JSON</button>
+      <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;">
+      <button type="button" id="printBtn" class="btn btn-secondary">🖨️ 列印</button>
+      <button type="button" id="clearRecordsBtn" class="btn btn-danger" disabled>🗑️ 清空紀錄（已鎖定）</button>
+    </div>
+  </section>
+</div>
+
+<!-- In-page Confirm Modal -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal">
+    <h3 id="confirmTitle">確認清空所有盤點紀錄？</h3>
+    <p id="confirmMessage">清空後無法復原，建議先匯出 JSON 或 Markdown 備份。</p>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:0;">
+      <button type="button" id="confirmCancelBtn" class="btn btn-secondary">取消</button>
+      <button type="button" id="confirmOkBtn" class="btn btn-danger">確定清空</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "weight_qty_converter_state_v1";
+  const UNIT_META = {
+    kg:    { label: "kg",    name: "公斤",  toGrams: 1000,   dec: 3, unitDec: 6 },
+    g:     { label: "g",     name: "公克",  toGrams: 1,      dec: 2, unitDec: 4 },
+    catty: { label: "台斤",  name: "台斤",  toGrams: 600,    dec: 3, unitDec: 6 },
+    lb:    { label: "lb",    name: "磅",    toGrams: 453.59237, dec: 3, unitDec: 6 }
+  };
+
+  const DEFAULT_STATE = {
+    mode: "actual",       // "actual" | "nominal"
+    nominalQty: 500,
+    actualQty: 484,
+    baseWeight: 2.77,
+    tareWeight: 0,
+    unit: "kg",
+    calcWeight: 2.77,
+    calcQty: 500,
+    roundMode: "round",
+    refTab: "byQty",
+    toolbarCollapsed: false,
+    fontScale: 1,
+    darkEye: false,
+    uwMode: "qty",        // "qty" | "total" | "single"
+    uwSingleVal: 5.723,
+    uwSingleUnit: "g",    // "g" | "kg"
+    uwTotalVal: 2.77,
+    uwTotalUnit: "kg",    // "g" | "kg"
+    uwQtyVal: 484,
+    scaleGrossVal: 2.77,
+    scaleTareVal: 0,
+    scaleUnit: "kg",      // "g" | "kg"
+    scaleUwG: 5.723,
+    records: []
+  };
+
+  let state = loadState();
+  let isUnlocked = false; // Default locked for shop-floor safety
+  let toastTimer = null;
+
+  // DOM refs
+  const el = {
+    toolbarToggleBtn: document.getElementById("toolbarToggleBtn"),
+    toolbarToggleText: document.getElementById("toolbarToggleText"),
+    toolbarPanel: document.getElementById("toolbarPanel"),
+    themeToggleBtn: document.getElementById("themeToggleBtn"),
+    lockToggleBtn: document.getElementById("lockToggleBtn"),
+    lockIcon: document.getElementById("lockIcon"),
+    lockText: document.getElementById("lockText"),
+    modeActualBtn: document.getElementById("modeActualBtn"),
+    modeNominalBtn: document.getElementById("modeNominalBtn"),
+    unitStatusBadge: document.getElementById("unitStatusBadge"),
+    nominalQtyInput: document.getElementById("nominalQtyInput"),
+    actualQtyInput: document.getElementById("actualQtyInput"),
+    baseWeightInput: document.getElementById("baseWeightInput"),
+    baseWeightHint: document.getElementById("baseWeightHint"),
+    tareWeightInput: document.getElementById("tareWeightInput"),
+    unitSelect: document.getElementById("unitSelect"),
+    baseError: document.getElementById("baseError"),
+    kpiUnitWeight: document.getElementById("kpiUnitWeight"),
+    kpiUnitWeightGram: document.getElementById("kpiUnitWeightGram"),
+    kpiFactor: document.getElementById("kpiFactor"),
+    kpiFactorSub: document.getElementById("kpiFactorSub"),
+    kpiCompareLabel: document.getElementById("kpiCompareLabel"),
+    kpiCompareWeight: document.getElementById("kpiCompareWeight"),
+    kpiCompareSub: document.getElementById("kpiCompareSub"),
+    kpiDiff: document.getElementById("kpiDiff"),
+    kpiDiffSub: document.getElementById("kpiDiffSub"),
+    formulaBar: document.getElementById("formulaBar"),
+    calcWeightInput: document.getElementById("calcWeightInput"),
+    roundModeSelect: document.getElementById("roundModeSelect"),
+    recordNoteInput: document.getElementById("recordNoteInput"),
+    fillBaseWeightBtn: document.getElementById("fillBaseWeightBtn"),
+    fillFullWeightBtn: document.getElementById("fillFullWeightBtn"),
+    calcQtyResult: document.getElementById("calcQtyResult"),
+    calcNetWeightMeta: document.getElementById("calcNetWeightMeta"),
+    calcRawQtyMeta: document.getElementById("calcRawQtyMeta"),
+    calcDiffMeta: document.getElementById("calcDiffMeta"),
+    addRecordBtn: document.getElementById("addRecordBtn"),
+    copyResultBtn: document.getElementById("copyResultBtn"),
+    calcQtyInput: document.getElementById("calcQtyInput"),
+    calcWeightResult: document.getElementById("calcWeightResult"),
+    calcWeightNetMeta: document.getElementById("calcWeightNetMeta"),
+    calcWeightGramMeta: document.getElementById("calcWeightGramMeta"),
+    copyWeightBtn: document.getElementById("copyWeightBtn"),
+    resetDefaultBtn: document.getElementById("resetDefaultBtn"),
+    refTableHead: document.getElementById("refTableHead"),
+    refTableBody: document.getElementById("refTableBody"),
+    recordCountBadge: document.getElementById("recordCountBadge"),
+    recordTableWrap: document.getElementById("recordTableWrap"),
+    recordTableBody: document.getElementById("recordTableBody"),
+    recordTableFoot: document.getElementById("recordTableFoot"),
+    recordEmptyState: document.getElementById("recordEmptyState"),
+    exportMdBtn: document.getElementById("exportMdBtn"),
+    exportCsvBtn: document.getElementById("exportCsvBtn"),
+    exportJsonBtn: document.getElementById("exportJsonBtn"),
+    importJsonBtn: document.getElementById("importJsonBtn"),
+    importJsonFile: document.getElementById("importJsonFile"),
+    printBtn: document.getElementById("printBtn"),
+    clearRecordsBtn: document.getElementById("clearRecordsBtn"),
+    confirmModal: document.getElementById("confirmModal"),
+    confirmCancelBtn: document.getElementById("confirmCancelBtn"),
+    confirmOkBtn: document.getElementById("confirmOkBtn"),
+    uwStatusBadge: document.getElementById("uwStatusBadge"),
+    uwSingleWrap: document.getElementById("uwSingleWrap"),
+    uwTotalWrap: document.getElementById("uwTotalWrap"),
+    uwQtyWrap: document.getElementById("uwQtyWrap"),
+    uwSingleInput: document.getElementById("uwSingleInput"),
+    uwTotalInput: document.getElementById("uwTotalInput"),
+    uwQtyInput: document.getElementById("uwQtyInput"),
+    uwSingleHint: document.getElementById("uwSingleHint"),
+    uwTotalHint: document.getElementById("uwTotalHint"),
+    uwQtyHint: document.getElementById("uwQtyHint"),
+    uwFormulaBar: document.getElementById("uwFormulaBar"),
+    uwSyncFromBaseBtn: document.getElementById("uwSyncFromBaseBtn"),
+    uwAddRecordBtn: document.getElementById("uwAddRecordBtn"),
+    uwCopyBtn: document.getElementById("uwCopyBtn"),
+    scaleConnBadge: document.getElementById("scaleConnBadge"),
+    scaleLedStable: document.getElementById("scaleLedStable"),
+    scaleLedZero: document.getElementById("scaleLedZero"),
+    scaleLedTare: document.getElementById("scaleLedTare"),
+    scaleLedNet: document.getElementById("scaleLedNet"),
+    scaleModeTag: document.getElementById("scaleModeTag"),
+    scaleGrossSub: document.getElementById("scaleGrossSub"),
+    scaleLcdWeight: document.getElementById("scaleLcdWeight"),
+    scaleLcdQty: document.getElementById("scaleLcdQty"),
+    scaleLcdUw: document.getElementById("scaleLcdUw"),
+    scaleGrossInput: document.getElementById("scaleGrossInput"),
+    scaleTareInput: document.getElementById("scaleTareInput"),
+    scaleUwInput: document.getElementById("scaleUwInput"),
+    scaleInputUnitLabel: document.getElementById("scaleInputUnitLabel"),
+    scaleTareUnitLabel: document.getElementById("scaleTareUnitLabel"),
+    scaleTareHint: document.getElementById("scaleTareHint"),
+    scaleTareBtn: document.getElementById("scaleTareBtn"),
+    scaleZeroBtn: document.getElementById("scaleZeroBtn"),
+    scaleClearTareBtn: document.getElementById("scaleClearTareBtn"),
+    scaleSyncUwBtn: document.getElementById("scaleSyncUwBtn"),
+    scaleRecordBtn: document.getElementById("scaleRecordBtn"),
+    scaleCopyBtn: document.getElementById("scaleCopyBtn"),
+    scaleBaudSelect: document.getElementById("scaleBaudSelect"),
+    scaleConnectBtn: document.getElementById("scaleConnectBtn"),
+    scaleSerialMsg: document.getElementById("scaleSerialMsg"),
+    scaleSerialRaw: document.getElementById("scaleSerialRaw"),
+    toast: document.getElementById("toast")
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...DEFAULT_STATE, records: [] };
+      const parsed = JSON.parse(raw);
+      return {
+        ...DEFAULT_STATE,
+        ...parsed,
+        records: Array.isArray(parsed.records) ? parsed.records : []
+      };
+    } catch (e) {
+      return { ...DEFAULT_STATE, records: [] };
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Ignore storage quota or sandbox errors
+    }
+  }
+
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.toast.classList.remove("show");
+    }, 2200);
+  }
+
+  function fmt(num, digits = 3) {
+    if (!Number.isFinite(num)) return "—";
+    return Number(num.toFixed(digits)).toLocaleString("zh-Hant", {
+      maximumFractionDigits: digits
+    });
+  }
+
+  function parseNum(input, fallback = 0) {
+    const v = parseFloat(input);
+    return Number.isFinite(v) ? v : fallback;
+  }
+
+  function getMetrics() {
+    const meta = UNIT_META[state.unit] || UNIT_META.kg;
+    const nominalQty = Math.max(0, state.nominalQty);
+    const actualQty = Math.max(0, state.actualQty);
+    const baseWeight = Math.max(0, state.baseWeight);
+    const tareWeight = Math.max(0, state.tareWeight);
+    const baseNet = baseWeight - tareWeight;
+    const denomQty = state.mode === "actual" ? actualQty : nominalQty;
+
+    const valid = denomQty > 0 && baseNet > 0;
+    const unitWeight = valid ? baseNet / denomQty : 0;
+    const factor = valid ? denomQty / baseNet : 0;
+    const unitWeightGrams = unitWeight * meta.toGrams;
+    const fullTheoryGross = valid ? unitWeight * nominalQty + tareWeight : 0;
+    const actualTheoryGross = valid ? unitWeight * actualQty + tareWeight : 0;
+    const diffQty = actualQty - nominalQty;
+    const diffPct = nominalQty > 0 ? (diffQty / nominalQty) * 100 : 0;
+
+    return {
+      meta,
+      nominalQty,
+      actualQty,
+      baseWeight,
+      tareWeight,
+      baseNet,
+      denomQty,
+      valid,
+      unitWeight,
+      unitWeightGrams,
+      factor,
+      fullTheoryGross,
+      actualTheoryGross,
+      diffQty,
+      diffPct
+    };
+  }
+
+  function applyRounding(rawQty, mode) {
+    if (mode === "floor") return Math.floor(rawQty);
+    if (mode === "ceil") return Math.ceil(rawQty);
+    if (mode === "exact") return Number(rawQty.toFixed(2));
+    return Math.round(rawQty);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("已複製到剪貼簿");
+      }).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast("已複製到剪貼簿");
+    } catch (e) {
+      showToast("瀏覽器限制，請手動選取複製");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function syncToolbarUI() {
+    el.toolbarPanel.classList.toggle("collapsed", state.toolbarCollapsed);
+    el.toolbarToggleBtn.setAttribute("aria-expanded", String(!state.toolbarCollapsed));
+    el.toolbarToggleText.textContent = state.toolbarCollapsed ? "展開工具列" : "收合工具列";
+
+    document.documentElement.style.setProperty("--font-scale", String(state.fontScale));
+    document.querySelectorAll(".zoom-btn").forEach((btn) => {
+      btn.classList.toggle("active", parseFloat(btn.dataset.scale) === state.fontScale);
+    });
+
+    document.body.classList.toggle("dark-eye", state.darkEye);
+    el.themeToggleBtn.textContent = state.darkEye ? "☀️ 暖米紙亮色" : "🌙 深色護眼";
+
+    el.lockToggleBtn.classList.toggle("unlocked", isUnlocked);
+    el.lockIcon.textContent = isUnlocked ? "🔓" : "🔒";
+    el.lockText.textContent = isUnlocked ? "已解鎖（可清空）" : "清空鎖定中";
+    el.clearRecordsBtn.disabled = !isUnlocked || state.records.length === 0;
+    el.clearRecordsBtn.textContent = isUnlocked ? "🗑️ 清空全部紀錄" : "🗑️ 清空紀錄（已鎖定）";
+  }
+
+  function syncInputsFromState() {
+    el.nominalQtyInput.value = state.nominalQty;
+    el.actualQtyInput.value = state.actualQty;
+    el.baseWeightInput.value = state.baseWeight;
+    el.tareWeightInput.value = state.tareWeight;
+    el.unitSelect.value = state.unit;
+    el.calcWeightInput.value = state.calcWeight;
+    el.calcQtyInput.value = state.calcQty;
+    el.roundModeSelect.value = state.roundMode;
+    el.uwSingleInput.value = state.uwSingleVal;
+    el.uwTotalInput.value = state.uwTotalVal;
+    el.uwQtyInput.value = state.uwQtyVal;
+    el.scaleGrossInput.value = state.scaleGrossVal;
+    el.scaleTareInput.value = state.scaleTareVal;
+    el.scaleUwInput.value = state.scaleUwG;
+  }
+
+  function renderAll() {
+    syncToolbarUI();
+    const m = getMetrics();
+
+    // Mode active buttons
+    el.modeActualBtn.classList.toggle("active", state.mode === "actual");
+    el.modeNominalBtn.classList.toggle("active", state.mode === "nominal");
+    el.unitStatusBadge.textContent =
+      state.mode === "actual"
+        ? `基準模式 A：實測 ${m.actualQty} 件`
+        : `基準模式 B：標準 ${m.nominalQty} 件`;
+
+    el.baseWeightHint.textContent =
+      state.mode === "actual"
+        ? `目前作為 ${m.actualQty} 件實測總重`
+        : `目前作為 ${m.nominalQty} 件標準滿包總重`;
+
+    document.querySelectorAll(".unit-label").forEach((node) => {
+      node.textContent = m.meta.label;
+    });
+
+    el.baseError.classList.toggle("show", !m.valid);
+
+    // KPIs
+    if (m.valid) {
+      el.kpiUnitWeight.textContent = `${fmt(m.unitWeight, m.meta.unitDec)} ${m.meta.label}`;
+      el.kpiUnitWeightGram.textContent =
+        m.meta.label === "g" ? "每件淨重" : `約 ${fmt(m.unitWeightGrams, 3)} 公克/件`;
+
+      el.kpiFactor.textContent = `${fmt(m.factor, 3)} 件`;
+      el.kpiFactorSub.textContent = `每 1 ${m.meta.label} 淨重約含此件數`;
+
+      if (state.mode === "actual") {
+        el.kpiCompareLabel.textContent = `滿包 ${m.nominalQty} 件理論重`;
+        el.kpiCompareWeight.textContent = `${fmt(m.fullTheoryGross, m.meta.dec)} ${m.meta.label}`;
+        el.kpiCompareSub.textContent =
+          m.tareWeight > 0 ? `淨重 ${fmt(m.fullTheoryGross - m.tareWeight, m.meta.dec)} + 皮重 ${fmt(m.tareWeight, m.meta.dec)}` : "未設定皮重";
+      } else {
+        el.kpiCompareLabel.textContent = `實測 ${m.actualQty} 件應有重`;
+        el.kpiCompareWeight.textContent = `${fmt(m.actualTheoryGross, m.meta.dec)} ${m.meta.label}`;
+        el.kpiCompareSub.textContent =
+          m.tareWeight > 0 ? `淨重 ${fmt(m.actualTheoryGross - m.tareWeight, m.meta.dec)} + 皮重 ${fmt(m.tareWeight, m.meta.dec)}` : "未設定皮重";
+      }
+
+      const sign = m.diffQty > 0 ? "+" : "";
+      el.kpiDiff.textContent = `${sign}${fmt(m.diffQty, 0)} 件`;
+      el.kpiDiffSub.textContent = `${sign}${fmt(m.diffPct, 2)}%（相對 ${m.nominalQty} 件）`;
+
+      el.formulaBar.innerHTML =
+        `<strong>目前反推公式：</strong> 推算數量 ＝ (實測總重 ${m.tareWeight > 0 ? `－ 空袋重 ${fmt(m.tareWeight, m.meta.dec)}` : ""}) ÷ (${fmt(m.baseNet, m.meta.dec)} ÷ ${m.denomQty}) ＝ 淨重 × <strong>${fmt(m.factor, 4)}</strong>`;
+    } else {
+      el.kpiUnitWeight.textContent = "—";
+      el.kpiUnitWeightGram.textContent = "請確認基準數值";
+      el.kpiFactor.textContent = "—";
+      el.kpiCompareWeight.textContent = "—";
+      el.kpiDiff.textContent = "—";
+      el.kpiDiffSub.textContent = "—";
+      el.formulaBar.innerHTML = `<strong>目前反推公式：</strong> 基準數值無效，請重新輸入。`;
+    }
+
+    // 2A. Weight -> Qty
+    const inWeight = parseNum(state.calcWeight, 0);
+    const inNet = inWeight - m.tareWeight;
+    if (m.valid && inNet >= 0) {
+      const rawQty = inNet * m.factor;
+      const finalQty = applyRounding(rawQty, state.roundMode);
+      const diffFromFull = finalQty - m.nominalQty;
+      const diffSign = diffFromFull > 0 ? "+" : "";
+
+      el.calcQtyResult.textContent = `${fmt(finalQty, state.roundMode === "exact" ? 2 : 0)} 件`;
+      el.calcNetWeightMeta.textContent = `淨重：${fmt(inNet, m.meta.dec)} ${m.meta.label}`;
+      el.calcRawQtyMeta.textContent = `未取整：${fmt(rawQty, 2)} 件`;
+      el.calcDiffMeta.textContent = `與滿包差：${diffSign}${fmt(diffFromFull, state.roundMode === "exact" ? 2 : 0)} 件`;
+      el.addRecordBtn.disabled = false;
+    } else {
+      el.calcQtyResult.textContent = inNet < 0 ? "低於皮重" : "—";
+      el.calcNetWeightMeta.textContent = `淨重：${fmt(inNet, m.meta.dec)} ${m.meta.label}`;
+      el.calcRawQtyMeta.textContent = "未取整：—";
+      el.calcDiffMeta.textContent = "與滿包差：—";
+      el.addRecordBtn.disabled = true;
+    }
+
+    // 2B. Qty -> Weight
+    const inQty = Math.max(0, parseNum(state.calcQty, 0));
+    if (m.valid) {
+      const targetNet = inQty * m.unitWeight;
+      const targetGross = targetNet + m.tareWeight;
+      el.calcWeightResult.textContent = `${fmt(targetGross, m.meta.dec)} ${m.meta.label}`;
+      el.calcWeightNetMeta.textContent = `純零件淨重：${fmt(targetNet, m.meta.dec)} ${m.meta.label}`;
+      el.calcWeightGramMeta.textContent = `換算公克：${fmt(targetGross * m.meta.toGrams, 1)} g`;
+    } else {
+      el.calcWeightResult.textContent = "—";
+      el.calcWeightNetMeta.textContent = "純零件淨重：—";
+      el.calcWeightGramMeta.textContent = "換算公克：—";
+    }
+
+    // 單件重量計算模組
+    renderUnitWeightModule();
+
+    // 電子磅秤模組
+    renderScaleModule();
+
+    // 3. Reference Table
+    renderRefTable(m);
+
+    // 4. Records
+    renderRecords(m);
+  }
+
+  function getUnitWeightModuleResult() {
+    const sFactor = state.uwSingleUnit === "kg" ? 1000 : 1;
+    const tFactor = state.uwTotalUnit === "kg" ? 1000 : 1;
+    const sVal = Math.max(0, parseNum(state.uwSingleVal, 0));
+    const tVal = Math.max(0, parseNum(state.uwTotalVal, 0));
+    const qVal = Math.max(0, parseNum(state.uwQtyVal, 0));
+
+    let singleG = sVal * sFactor;
+    let totalG = tVal * tFactor;
+    let qty = qVal;
+    let valid = false;
+
+    if (state.uwMode === "qty") {
+      if (singleG > 0 && totalG >= 0) {
+        qty = totalG / singleG;
+        valid = true;
+      }
+    } else if (state.uwMode === "total") {
+      if (singleG >= 0 && qty >= 0) {
+        totalG = singleG * qty;
+        valid = true;
+      }
+    } else if (state.uwMode === "single") {
+      if (totalG >= 0 && qty > 0) {
+        singleG = totalG / qty;
+        valid = true;
+      }
+    }
+
+    const singleOut = singleG / sFactor;
+    const totalOut = totalG / tFactor;
+    return { valid, singleG, totalG, singleOut, totalOut, qty };
+  }
+
+  function renderUnitWeightModule() {
+    const modeLabelMap = { qty: "合計數量", total: "總重量", single: "單件重量" };
+    el.uwStatusBadge.textContent = `目前計算：${modeLabelMap[state.uwMode] || "合計數量"}`;
+
+    document.querySelectorAll(".uw-mode-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.uwMode === state.uwMode);
+    });
+    document.querySelectorAll(".uw-single-unit").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.unit === state.uwSingleUnit);
+    });
+    document.querySelectorAll(".uw-total-unit").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.unit === state.uwTotalUnit);
+    });
+
+    el.uwSingleWrap.classList.toggle("uw-field-solved", state.uwMode === "single");
+    el.uwTotalWrap.classList.toggle("uw-field-solved", state.uwMode === "total");
+    el.uwQtyWrap.classList.toggle("uw-field-solved", state.uwMode === "qty");
+
+    el.uwSingleInput.readOnly = state.uwMode === "single";
+    el.uwTotalInput.readOnly = state.uwMode === "total";
+    el.uwQtyInput.readOnly = state.uwMode === "qty";
+
+    const r = getUnitWeightModuleResult();
+
+    if (r.valid) {
+      if (state.uwMode === "qty") {
+        const rounded = Math.round(r.qty);
+        el.uwQtyInput.value = rounded;
+        state.uwQtyVal = rounded;
+        el.uwQtyHint.textContent = `四捨五入：${fmt(rounded, 0)} 件（未取整：${fmt(r.qty, 2)}）`;
+        el.uwFormulaBar.innerHTML =
+          `<strong>計算式：</strong> ${fmt(r.totalG, 2)} G ÷ ${fmt(r.singleG, 4)} G/件 ＝ <strong>${fmt(r.qty, 2)} 件</strong>（取整約 <strong>${fmt(rounded, 0)} 件</strong>）`;
+      } else if (state.uwMode === "total") {
+        const dec = state.uwTotalUnit === "kg" ? 4 : 2;
+        const outRounded = Number(r.totalOut.toFixed(dec));
+        el.uwTotalInput.value = outRounded;
+        state.uwTotalVal = outRounded;
+        el.uwQtyHint.textContent = `計算基準：${fmt(r.qty, 2)} 件`;
+        el.uwFormulaBar.innerHTML =
+          `<strong>計算式：</strong> ${fmt(r.singleG, 4)} G/件 × ${fmt(r.qty, 2)} 件 ＝ <strong>${fmt(r.totalG, 2)} G</strong>（<strong>${fmt(r.totalG / 1000, 4)} KG</strong>）`;
+      } else {
+        const dec = state.uwSingleUnit === "kg" ? 6 : 4;
+        const outRounded = Number(r.singleOut.toFixed(dec));
+        el.uwSingleInput.value = outRounded;
+        state.uwSingleVal = outRounded;
+        el.uwQtyHint.textContent = `計算基準：${fmt(r.qty, 2)} 件`;
+        el.uwFormulaBar.innerHTML =
+          `<strong>計算式：</strong> ${fmt(r.totalG, 2)} G ÷ ${fmt(r.qty, 2)} 件 ＝ <strong>${fmt(r.singleG, 4)} G/件</strong>（<strong>${fmt(r.singleG / 1000, 6)} KG/件</strong>）`;
+      }
+
+      el.uwSingleHint.textContent =
+        state.uwSingleUnit === "g"
+          ? `＝ ${fmt(r.singleG / 1000, 6)} KG`
+          : `＝ ${fmt(r.singleG, 4)} G`;
+      el.uwTotalHint.textContent =
+        state.uwTotalUnit === "g"
+          ? `＝ ${fmt(r.totalG / 1000, 4)} KG`
+          : `＝ ${fmt(r.totalG, 2)} G`;
+      el.uwAddRecordBtn.disabled = false;
+    } else {
+      if (state.uwMode === "qty") el.uwQtyInput.value = "";
+      if (state.uwMode === "total") el.uwTotalInput.value = "";
+      if (state.uwMode === "single") el.uwSingleInput.value = "";
+      el.uwSingleHint.textContent = "—";
+      el.uwTotalHint.textContent = "—";
+      el.uwQtyHint.textContent = "請輸入大於 0 的有效數值";
+      el.uwFormulaBar.innerHTML = `<strong>計算式：</strong> 請輸入有效數值後自動計算。`;
+      el.uwAddRecordBtn.disabled = true;
+    }
+  }
+
+  // Electronic Scale Serial state (in-memory)
+  let serialPort = null;
+  let serialReader = null;
+  let serialKeepReading = false;
+  let scaleStableFlag = true;
+
+  function getScaleMetrics() {
+    const unitFactor = state.scaleUnit === "kg" ? 1000 : 1;
+    const gross = Math.max(0, parseNum(state.scaleGrossVal, 0));
+    const tare = Math.max(0, parseNum(state.scaleTareVal, 0));
+    const net = gross - tare;
+    const grossG = gross * unitFactor;
+    const tareG = tare * unitFactor;
+    const netG = net * unitFactor;
+    const uwG = Math.max(0, parseNum(state.scaleUwG, 0));
+    const validUw = uwG > 0;
+    const pcs = validUw && netG > 0 ? Math.round(netG / uwG) : 0;
+    const rawPcs = validUw && netG > 0 ? netG / uwG : 0;
+    const dec = state.scaleUnit === "kg" ? 3 : 1;
+    const unitUpper = state.scaleUnit.toUpperCase();
+    return { unitFactor, gross, tare, net, grossG, tareG, netG, uwG, validUw, pcs, rawPcs, dec, unitUpper };
+  }
+
+  function renderScaleModule() {
+    const s = getScaleMetrics();
+
+    document.querySelectorAll(".scale-unit-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.unit === state.scaleUnit);
+    });
+
+    el.scaleModeTag.textContent = `UNIT: ${s.unitUpper}`;
+    el.scaleInputUnitLabel.textContent = s.unitUpper;
+    el.scaleTareUnitLabel.textContent = s.unitUpper;
+    el.scaleGrossSub.textContent = `毛重 ${s.gross.toFixed(s.dec)} ${s.unitUpper}`;
+    el.scaleLcdWeight.textContent = s.net.toFixed(s.dec);
+    el.scaleLcdQty.textContent = s.validUw ? String(s.pcs) : "---";
+    el.scaleLcdUw.textContent = s.validUw ? s.uwG.toFixed(3) : "---";
+    el.scaleTareHint.textContent = `目前淨重：${s.net.toFixed(s.dec)} ${s.unitUpper}（未取整 ${s.validUw ? fmt(s.rawPcs, 2) : "—"} 件）`;
+
+    el.scaleLedStable.classList.toggle("on", scaleStableFlag);
+    el.scaleLedZero.classList.toggle("on", Math.abs(s.netG) < 0.01);
+    el.scaleLedTare.classList.toggle("on", s.tareG > 0);
+    el.scaleLedNet.classList.toggle("on", s.tareG > 0);
+
+    el.scaleRecordBtn.disabled = !s.validUw || s.netG < 0;
+  }
+
+  function parseScaleLine(line) {
+    // Common RS-232 scale formats: "ST,GS,+  2.770kg", "US,NT, 500.2 g", "+002.770 kg", "2770 g"
+    const clean = String(line || "").trim();
+    if (!clean) return null;
+    const isStable = !/^(US|UN|D)/i.test(clean);
+    const numMatch = clean.match(/([+-]?\s*\d+(?:\.\d+)?)\s*(kg|g|KG|G)?/);
+    if (!numMatch) return null;
+    const val = parseFloat(numMatch[1].replace(/\s+/g, ""));
+    if (!Number.isFinite(val)) return null;
+    const unitToken = numMatch[2] ? numMatch[2].toLowerCase() : state.scaleUnit;
+    return { val: Math.max(0, val), unit: unitToken === "g" ? "g" : "kg", isStable, raw: clean };
+  }
+
+  async function disconnectScaleSerial() {
+    serialKeepReading = false;
+    try {
+      if (serialReader) {
+        await serialReader.cancel();
+        serialReader = null;
+      }
+    } catch (e) {}
+    try {
+      if (serialPort) {
+        await serialPort.close();
+        serialPort = null;
+      }
+    } catch (e) {}
+    scaleStableFlag = true;
+    el.scaleConnectBtn.textContent = "🔌 連接實體電子秤（Serial）";
+    el.scaleConnBadge.textContent = "模擬手動模式";
+    el.scaleSerialMsg.textContent = "已中斷連線（可直接使用上方模擬／手動輸入）";
+    renderScaleModule();
+  }
+
+  async function connectScaleSerial() {
+    if (serialPort) {
+      await disconnectScaleSerial();
+      return;
+    }
+    if (!("serial" in navigator)) {
+      el.scaleSerialMsg.textContent = "目前瀏覽器或預覽環境不支援 Web Serial，請用 Chrome／Edge 桌面版開啟本檔，或直接手動輸入讀值。";
+      showToast("此環境不支援實體序列埠，已維持手動模式");
+      return;
+    }
+    try {
+      const baudRate = parseInt(el.scaleBaudSelect.value, 10) || 9600;
+      serialPort = await navigator.serial.requestPort();
+      await serialPort.open({ baudRate });
+      serialKeepReading = true;
+      el.scaleConnectBtn.textContent = "⏏ 中斷電子秤連線";
+      el.scaleConnBadge.textContent = `已連線 (${baudRate})`;
+      el.scaleSerialMsg.textContent = "正在即時接收電子磅秤數據...";
+      showToast("電子磅秤已連線");
+
+      const decoder = new TextDecoderStream();
+      serialPort.readable.pipeTo(decoder.writable).catch(() => {});
+      serialReader = decoder.readable.getReader();
+      let buffer = "";
+
+      while (serialKeepReading) {
+        const { value, done } = await serialReader.read();
+        if (done) break;
+        if (value) {
+          buffer += value;
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop();
+          for (const ln of lines) {
+            const parsed = parseScaleLine(ln);
+            if (parsed) {
+              scaleStableFlag = parsed.isStable;
+              state.scaleUnit = parsed.unit;
+              state.scaleGrossVal = parsed.val;
+              el.scaleGrossInput.value = parsed.val;
+              el.scaleSerialRaw.textContent = `RAW: ${parsed.raw}`;
+              saveState();
+              renderScaleModule();
+            }
+          }
+        }
+      }
+    } catch (err) {
+      if (err && err.name === "NotFoundError") {
+        el.scaleSerialMsg.textContent = "已取消選擇連接埠";
+      } else {
+        el.scaleSerialMsg.textContent = "連線失敗或權限被拒，請確認 USB 轉接線或改用手動輸入";
+      }
+      await disconnectScaleSerial();
+    }
+  }
+
+  function renderRefTable(m) {
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === state.refTab);
+    });
+
+    if (!m.valid) {
+      el.refTableHead.innerHTML = "";
+      el.refTableBody.innerHTML = `<tr><td class="text-left">請先輸入有效的基準件數與重量</td></tr>`;
+      return;
+    }
+
+    if (state.refTab === "byQty") {
+      el.refTableHead.innerHTML = `
+        <tr>
+          <th class="text-left">件數</th>
+          <th>純零件淨重 (${m.meta.label})</th>
+          <th>含袋總重 (${m.meta.label})</th>
+          <th>換算公克 (g)</th>
+          <th class="text-left">說明</th>
+        </tr>
+      `;
+      const rawList = [50, 100, 150, 200, 250, 300, 400, m.actualQty, m.nominalQty, m.nominalQty * 2];
+      const uniqueSorted = [...new Set(rawList.filter((q) => q > 0))].sort((a, b) => a - b);
+
+      el.refTableBody.innerHTML = uniqueSorted
+        .map((qty) => {
+          const net = qty * m.unitWeight;
+          const gross = net + m.tareWeight;
+          const tags = [];
+          if (qty === m.actualQty) tags.push("基準實測數");
+          if (qty === m.nominalQty) tags.push("標示滿包數");
+          const isHl = qty === m.actualQty || qty === m.nominalQty;
+          return `
+            <tr class="${isHl ? "highlight-row" : ""}">
+              <td class="text-left">${fmt(qty, 0)} 件</td>
+              <td>${fmt(net, m.meta.dec)}</td>
+              <td>${fmt(gross, m.meta.dec)}</td>
+              <td>${fmt(gross * m.meta.toGrams, 1)}</td>
+              <td class="text-left">${tags.join("、") || "—"}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    } else {
+      el.refTableHead.innerHTML = `
+        <tr>
+          <th class="text-left">實測總重 (${m.meta.label})</th>
+          <th>扣皮淨重 (${m.meta.label})</th>
+          <th>推算件數（取整）</th>
+          <th>未取整數值</th>
+          <th>與滿包差</th>
+        </tr>
+      `;
+      const center = m.baseWeight;
+      const step = Math.max(Number((m.baseNet * 0.05).toFixed(m.meta.dec)), m.meta.label === "g" ? 10 : 0.05);
+      const weights = [];
+      for (let i = -4; i <= 4; i++) {
+        const w = center + i * step;
+        if (w > 0) weights.push(Number(w.toFixed(m.meta.dec)));
+      }
+      if (!weights.includes(Number(m.baseWeight.toFixed(m.meta.dec)))) {
+        weights.push(Number(m.baseWeight.toFixed(m.meta.dec)));
+        weights.sort((a, b) => a - b);
+      }
+
+      el.refTableBody.innerHTML = weights
+        .map((w) => {
+          const net = w - m.tareWeight;
+          const raw = Math.max(0, net * m.factor);
+          const rounded = Math.round(raw);
+          const diff = rounded - m.nominalQty;
+          const sign = diff > 0 ? "+" : "";
+          const isBase = Math.abs(w - m.baseWeight) < 1e-6;
+          return `
+            <tr class="${isBase ? "highlight-row" : ""}">
+              <td class="text-left">${fmt(w, m.meta.dec)}${isBase ? " ★" : ""}</td>
+              <td>${fmt(Math.max(0, net), m.meta.dec)}</td>
+              <td>${fmt(rounded, 0)} 件</td>
+              <td>${fmt(raw, 2)}</td>
+              <td>${sign}${fmt(diff, 0)} 件</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+  }
+
+  function renderRecords(m) {
+    const count = state.records.length;
+    el.recordCountBadge.textContent = `共 ${count} 筆`;
+    el.recordTableWrap.style.display = count > 0 ? "block" : "none";
+    el.recordEmptyState.style.display = count > 0 ? "none" : "block";
+    el.clearRecordsBtn.disabled = !isUnlocked || count === 0;
+
+    if (count === 0) return;
+
+    let sumGross = 0;
+    let sumNet = 0;
+    let sumQty = 0;
+    let sumDiff = 0;
+
+    el.recordTableBody.innerHTML = state.records
+      .map((rec, idx) => {
+        sumGross += rec.gross;
+        sumNet += rec.net;
+        sumQty += rec.qty;
+        sumDiff += rec.diff;
+        const sign = rec.diff > 0 ? "+" : "";
+        return `
+          <tr>
+            <td class="text-left">${escapeHtml(rec.time)}</td>
+            <td class="text-left">${escapeHtml(rec.note || "—")}</td>
+            <td>${fmt(rec.gross, 3)} ${escapeHtml(rec.unitLabel)}</td>
+            <td>${fmt(rec.net, 3)} ${escapeHtml(rec.unitLabel)}</td>
+            <td><strong>${fmt(rec.qty, rec.exact ? 2 : 0)}</strong> 件</td>
+            <td>${sign}${fmt(rec.diff, rec.exact ? 2 : 0)} 件</td>
+            <td class="del-col no-print">
+              <button type="button" class="mini-btn del-rec-btn" data-index="${idx}" ${isUnlocked ? "" : "disabled"}>刪除</button>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    const totalSign = sumDiff > 0 ? "+" : "";
+    el.recordTableFoot.innerHTML = `
+      <tr>
+        <td class="text-left" colspan="2">合計（${count} 包）</td>
+        <td>${fmt(sumGross, 3)} ${m.meta.label}</td>
+        <td>${fmt(sumNet, 3)} ${m.meta.label}</td>
+        <td>${fmt(sumQty, 2)} 件</td>
+        <td>${totalSign}${fmt(sumDiff, 2)} 件</td>
+        <td class="del-col no-print"></td>
+      </tr>
+    `;
+
+    document.querySelectorAll(".del-rec-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!isUnlocked) {
+          showToast("請先點擊右上角解除鎖定");
+          return;
+        }
+        const i = parseInt(btn.dataset.index, 10);
+        if (Number.isInteger(i) && i >= 0 && i < state.records.length) {
+          state.records.splice(i, 1);
+          saveState();
+          renderAll();
+          showToast("已刪除該筆紀錄");
+        }
+      });
+    });
+  }
+
+  // Event listeners
+  el.toolbarToggleBtn.addEventListener("click", () => {
+    state.toolbarCollapsed = !state.toolbarCollapsed;
+    saveState();
+    syncToolbarUI();
+  });
+
+  document.querySelectorAll(".zoom-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.fontScale = parseFloat(btn.dataset.scale);
+      saveState();
+      syncToolbarUI();
+    });
+  });
+
+  el.themeToggleBtn.addEventListener("click", () => {
+    state.darkEye = !state.darkEye;
+    saveState();
+    syncToolbarUI();
+  });
+
+  el.lockToggleBtn.addEventListener("click", () => {
+    isUnlocked = !isUnlocked;
+    syncToolbarUI();
+    renderRecords(getMetrics());
+    showToast(isUnlocked ? "已解鎖：現在可刪除或清空紀錄" : "已重新鎖定保護");
+  });
+
+  el.modeActualBtn.addEventListener("click", () => {
+    state.mode = "actual";
+    saveState();
+    renderAll();
+  });
+
+  el.modeNominalBtn.addEventListener("click", () => {
+    state.mode = "nominal";
+    saveState();
+    renderAll();
+  });
+
+  function bindNumberInput(inputEl, key) {
+    inputEl.addEventListener("input", () => {
+      state[key] = parseNum(inputEl.value, 0);
+      saveState();
+      renderAll();
+    });
+  }
+
+  bindNumberInput(el.nominalQtyInput, "nominalQty");
+  bindNumberInput(el.actualQtyInput, "actualQty");
+  bindNumberInput(el.baseWeightInput, "baseWeight");
+  bindNumberInput(el.tareWeightInput, "tareWeight");
+  bindNumberInput(el.calcWeightInput, "calcWeight");
+  bindNumberInput(el.calcQtyInput, "calcQty");
+
+  el.unitSelect.addEventListener("change", () => {
+    state.unit = el.unitSelect.value;
+    saveState();
+    renderAll();
+  });
+
+  el.roundModeSelect.addEventListener("change", () => {
+    state.roundMode = el.roundModeSelect.value;
+    saveState();
+    renderAll();
+  });
+
+  el.fillBaseWeightBtn.addEventListener("click", () => {
+    state.calcWeight = Number(state.baseWeight.toFixed(4));
+    el.calcWeightInput.value = state.calcWeight;
+    saveState();
+    renderAll();
+  });
+
+  el.fillFullWeightBtn.addEventListener("click", () => {
+    const m = getMetrics();
+    if (!m.valid) return;
+    state.calcWeight = Number(m.fullTheoryGross.toFixed(m.meta.dec));
+    el.calcWeightInput.value = state.calcWeight;
+    saveState();
+    renderAll();
+  });
+
+  document.querySelectorAll(".qty-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.calcQty = parseInt(btn.dataset.qty, 10);
+      el.calcQtyInput.value = state.calcQty;
+      saveState();
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.refTab = btn.dataset.tab;
+      saveState();
+      renderRefTable(getMetrics());
+    });
+  });
+
+  el.addRecordBtn.addEventListener("click", () => {
+    const m = getMetrics();
+    const gross = parseNum(state.calcWeight, 0);
+    const net = gross - m.tareWeight;
+    if (!m.valid || net < 0) return;
+
+    const rawQty = net * m.factor;
+    const qty = applyRounding(rawQty, state.roundMode);
+    const diff = qty - m.nominalQty;
+    const now = new Date();
+    const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+    state.records.unshift({
+      time: timeStr,
+      note: el.recordNoteInput.value.trim(),
+      gross,
+      net,
+      qty,
+      diff,
+      unitLabel: m.meta.label,
+      exact: state.roundMode === "exact"
+    });
+    el.recordNoteInput.value = "";
+    saveState();
+    renderAll();
+    showToast(`已加入紀錄：${fmt(qty, state.roundMode === "exact" ? 2 : 0)} 件`);
+  });
+
+  el.copyResultBtn.addEventListener("click", () => {
+    const m = getMetrics();
+    const net = state.calcWeight - m.tareWeight;
+    if (!m.valid || net < 0) return;
+    const rawQty = net * m.factor;
+    const finalQty = applyRounding(rawQty, state.roundMode);
+    const text = `實測總重 ${fmt(state.calcWeight, m.meta.dec)} ${m.meta.label}（淨重 ${fmt(net, m.meta.dec)} ${m.meta.label}）→ 反推數量 ${finalQty} 件（單重 ${fmt(m.unitWeightGrams, 3)} g/件）`;
+    copyText(text);
+  });
+
+  el.copyWeightBtn.addEventListener("click", () => {
+    const m = getMetrics();
+    if (!m.valid) return;
+    const targetNet = state.calcQty * m.unitWeight;
+    const targetGross = targetNet + m.tareWeight;
+    const text = `目標 ${state.calcQty} 件 → 理論總重 ${fmt(targetGross, m.meta.dec)} ${m.meta.label}（約 ${fmt(targetGross * m.meta.toGrams, 1)} g）`;
+    copyText(text);
+  });
+
+  el.resetDefaultBtn.addEventListener("click", () => {
+    state.mode = DEFAULT_STATE.mode;
+    state.nominalQty = DEFAULT_STATE.nominalQty;
+    state.actualQty = DEFAULT_STATE.actualQty;
+    state.baseWeight = DEFAULT_STATE.baseWeight;
+    state.tareWeight = DEFAULT_STATE.tareWeight;
+    state.unit = DEFAULT_STATE.unit;
+    state.calcWeight = DEFAULT_STATE.calcWeight;
+    state.calcQty = DEFAULT_STATE.calcQty;
+    state.roundMode = DEFAULT_STATE.roundMode;
+    syncInputsFromState();
+    saveState();
+    renderAll();
+    showToast("已還原為 500／484／2.77 預設基準");
+  });
+
+  el.exportMdBtn.addEventListener("click", () => {
+    const m = getMetrics();
+    const today = new Date().toISOString().slice(0, 10);
+    const lines = [
+      `# 重量／數量反推換算紀錄（${today}）`,
+      "",
+      `- 基準模式：${state.mode === "actual" ? "模式 A（實測點收數量）" : "模式 B（標示滿包總數）"}`,
+      `- 標示單包總數：${m.nominalQty} 件`,
+      `- 實際點收數量：${m.actualQty} 件`,
+      `- 基準單包總重：${m.baseWeight} ${m.meta.label}（空袋皮重：${m.tareWeight} ${m.meta.label}）`,
+      `- 單件平均淨重：${fmt(m.unitWeight, m.meta.unitDec)} ${m.meta.label}（約 ${fmt(m.unitWeightGrams, 3)} g/件）`,
+      `- 反推係數：${fmt(m.factor, 4)} 件/${m.meta.label}`,
+      "",
+      "## 盤點紀錄",
+      "",
+      "| 時間 | 批號／備註 | 實測總重 | 淨重 | 反推件數 | 與滿包差 |",
+      "| :--- | :--- | ---: | ---: | ---: | ---: |"
+    ];
+    state.records.forEach((r) => {
+      const sign = r.diff > 0 ? "+" : "";
+      lines.push(`| ${r.time} | ${r.note || "—"} | ${fmt(r.gross, 3)} ${r.unitLabel} | ${fmt(r.net, 3)} ${r.unitLabel} | ${r.qty} 件 | ${sign}${r.diff} 件 |`);
+    });
+    downloadFile(`weight_qty_record_${today}.md`, lines.join("\n"), "text/markdown;charset=utf-8");
+    showToast("已匯出 Markdown 檔案");
+  });
+
+  el.exportCsvBtn.addEventListener("click", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const rows = [["時間", "批號備註", "實測總重", "淨重", "單位", "反推件數", "與滿包差"]];
+    state.records.forEach((r) => {
+      rows.push([
+        r.time,
+        `"${String(r.note || "").replace(/"/g, '""')}"`,
+        r.gross,
+        r.net,
+        r.unitLabel,
+        r.qty,
+        r.diff
+      ]);
+    });
+    const csv = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
+    downloadFile(`weight_qty_record_${today}.csv`, csv, "text/csv;charset=utf-8");
+    showToast("已匯出 CSV 檔案");
+  });
+
+  el.exportJsonBtn.addEventListener("click", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    downloadFile(`weight_qty_backup_${today}.json`, JSON.stringify(state, null, 2), "application/json;charset=utf-8");
+    showToast("已匯出 JSON 備份");
+  });
+
+  el.importJsonBtn.addEventListener("click", () => {
+    el.importJsonFile.click();
+  });
+
+  el.importJsonFile.addEventListener("change", (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (typeof parsed !== "object" || parsed === null) throw new Error("invalid");
+        state = {
+          ...DEFAULT_STATE,
+          ...parsed,
+          records: Array.isArray(parsed.records) ? parsed.records : []
+        };
+        syncInputsFromState();
+        saveState();
+        renderAll();
+        showToast("已成功載入 JSON 備份");
+      } catch (err) {
+        showToast("JSON 格式錯誤，無法載入");
+      }
+      el.importJsonFile.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  el.printBtn.addEventListener("click", () => {
+    window.print();
+  });
+
+  el.clearRecordsBtn.addEventListener("click", () => {
+    if (!isUnlocked) return;
+    el.confirmModal.classList.add("open");
+  });
+
+  el.confirmCancelBtn.addEventListener("click", () => {
+    el.confirmModal.classList.remove("open");
+  });
+
+  el.confirmOkBtn.addEventListener("click", () => {
+    state.records = [];
+    saveState();
+    el.confirmModal.classList.remove("open");
+    renderAll();
+    showToast("已清空所有盤點紀錄");
+  });
+
+  el.confirmModal.addEventListener("click", (ev) => {
+    if (ev.target === el.confirmModal) {
+      el.confirmModal.classList.remove("open");
+    }
+  });
+
+  // Single-piece weight module listeners
+  document.querySelectorAll(".uw-mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.uwMode = btn.dataset.uwMode;
+      saveState();
+      renderUnitWeightModule();
+    });
+  });
+
+  document.querySelectorAll(".uw-single-unit").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextUnit = btn.dataset.unit;
+      if (nextUnit === state.uwSingleUnit) return;
+      const curVal = parseNum(el.uwSingleInput.value, 0);
+      const converted = nextUnit === "kg" ? curVal / 1000 : curVal * 1000;
+      state.uwSingleUnit = nextUnit;
+      state.uwSingleVal = Number(converted.toFixed(nextUnit === "kg" ? 6 : 4));
+      el.uwSingleInput.value = state.uwSingleVal;
+      saveState();
+      renderUnitWeightModule();
+    });
+  });
+
+  document.querySelectorAll(".uw-total-unit").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextUnit = btn.dataset.unit;
+      if (nextUnit === state.uwTotalUnit) return;
+      const curVal = parseNum(el.uwTotalInput.value, 0);
+      const converted = nextUnit === "kg" ? curVal / 1000 : curVal * 1000;
+      state.uwTotalUnit = nextUnit;
+      state.uwTotalVal = Number(converted.toFixed(nextUnit === "kg" ? 4 : 2));
+      el.uwTotalInput.value = state.uwTotalVal;
+      saveState();
+      renderUnitWeightModule();
+    });
+  });
+
+  el.uwSingleInput.addEventListener("input", () => {
+    state.uwSingleVal = parseNum(el.uwSingleInput.value, 0);
+    saveState();
+    renderUnitWeightModule();
+  });
+
+  el.uwTotalInput.addEventListener("input", () => {
+    state.uwTotalVal = parseNum(el.uwTotalInput.value, 0);
+    saveState();
+    renderUnitWeightModule();
+  });
+
+  el.uwQtyInput.addEventListener("input", () => {
+    state.uwQtyVal = parseNum(el.uwQtyInput.value, 0);
+    saveState();
+    renderUnitWeightModule();
+  });
+
+  el.uwSyncFromBaseBtn.addEventListener("click", () => {
+    const m = getMetrics();
+    if (!m.valid) {
+      showToast("上方基準數值無效，請先確認設定");
+      return;
+    }
+    const baseTotalG = m.baseNet * m.meta.toGrams;
+    state.uwSingleVal = state.uwSingleUnit === "kg"
+      ? Number((m.unitWeightGrams / 1000).toFixed(6))
+      : Number(m.unitWeightGrams.toFixed(4));
+    state.uwTotalVal = state.uwTotalUnit === "kg"
+      ? Number((baseTotalG / 1000).toFixed(4))
+      : Number(baseTotalG.toFixed(2));
+    state.uwQtyVal = Math.round(baseTotalG / m.unitWeightGrams);
+    syncInputsFromState();
+    saveState();
+    renderUnitWeightModule();
+    showToast("已帶入上方基準單重與總淨重");
+  });
+
+  el.uwAddRecordBtn.addEventListener("click", () => {
+    const m = getMetrics();
+    const r = getUnitWeightModuleResult();
+    if (!r.valid) return;
+    const roundedQty = Math.round(r.qty);
+    const totalOut = state.uwTotalUnit === "kg" ? r.totalG / 1000 : r.totalG;
+    const unitLabel = state.uwTotalUnit === "kg" ? "kg" : "g";
+    const diff = roundedQty - m.nominalQty;
+    const now = new Date();
+    const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+    state.records.unshift({
+      time: timeStr,
+      note: `單重模組 (${fmt(r.singleG, 3)} g/件)`,
+      gross: totalOut,
+      net: totalOut,
+      qty: roundedQty,
+      diff,
+      unitLabel,
+      exact: false
+    });
+    saveState();
+    renderAll();
+    showToast(`已加入紀錄：${fmt(roundedQty, 0)} 件`);
+  });
+
+  el.uwCopyBtn.addEventListener("click", () => {
+    const r = getUnitWeightModuleResult();
+    if (!r.valid) return;
+    const sLabel = state.uwSingleUnit.toUpperCase();
+    const tLabel = state.uwTotalUnit.toUpperCase();
+    const text = `[單件重量]: ${fmt(r.singleOut, state.uwSingleUnit === "kg" ? 6 : 4)} ${sLabel}｜[總重量]: ${fmt(r.totalOut, state.uwTotalUnit === "kg" ? 4 : 2)} ${tLabel}｜[合計數量]: ${fmt(Math.round(r.qty), 0)} 件（未取整 ${fmt(r.qty, 2)}）`;
+    copyText(text);
+  });
+
+  // Electronic Scale Module listeners
+  document.querySelectorAll(".scale-unit-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextUnit = btn.dataset.unit;
+      if (nextUnit === state.scaleUnit) return;
+      const gFactor = nextUnit === "kg" ? 0.001 : 1000;
+      state.scaleGrossVal = Number((parseNum(el.scaleGrossInput.value, 0) * gFactor).toFixed(nextUnit === "kg" ? 4 : 1));
+      state.scaleTareVal = Number((parseNum(el.scaleTareInput.value, 0) * gFactor).toFixed(nextUnit === "kg" ? 4 : 1));
+      state.scaleUnit = nextUnit;
+      el.scaleGrossInput.value = state.scaleGrossVal;
+      el.scaleTareInput.value = state.scaleTareVal;
+      saveState();
+      renderScaleModule();
+    });
+  });
+
+  el.scaleGrossInput.addEventListener("input", () => {
+    state.scaleGrossVal = parseNum(el.scaleGrossInput.value, 0);
+    saveState();
+    renderScaleModule();
+  });
+
+  el.scaleTareInput.addEventListener("input", () => {
+    state.scaleTareVal = parseNum(el.scaleTareInput.value, 0);
+    saveState();
+    renderScaleModule();
+  });
+
+  el.scaleUwInput.addEventListener("input", () => {
+    state.scaleUwG = parseNum(el.scaleUwInput.value, 0);
+    saveState();
+    renderScaleModule();
+  });
+
+  document.querySelectorAll(".scale-nudge-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const deltaG = parseNum(btn.dataset.deltaG, 0);
+      const unitFactor = state.scaleUnit === "kg" ? 1000 : 1;
+      const nextVal = Math.max(0, parseNum(state.scaleGrossVal, 0) + deltaG / unitFactor);
+      state.scaleGrossVal = Number(nextVal.toFixed(state.scaleUnit === "kg" ? 4 : 1));
+      el.scaleGrossInput.value = state.scaleGrossVal;
+      saveState();
+      renderScaleModule();
+    });
+  });
+
+  document.querySelectorAll(".scale-nudge-pcs").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pcs = parseNum(btn.dataset.pcs, 0);
+      const s = getScaleMetrics();
+      if (!s.validUw) {
+        showToast("請先輸入有效的單件重量 (G/件)");
+        return;
+      }
+      const deltaG = pcs * s.uwG;
+      const nextVal = Math.max(0, s.gross + deltaG / s.unitFactor);
+      state.scaleGrossVal = Number(nextVal.toFixed(state.scaleUnit === "kg" ? 4 : 1));
+      el.scaleGrossInput.value = state.scaleGrossVal;
+      saveState();
+      renderScaleModule();
+    });
+  });
+
+  el.scaleTareBtn.addEventListener("click", () => {
+    state.scaleTareVal = Math.max(0, parseNum(state.scaleGrossVal, 0));
+    el.scaleTareInput.value = state.scaleTareVal;
+    saveState();
+    renderScaleModule();
+    showToast("已將目前毛重設為皮重（淨重歸零）");
+  });
+
+  el.scaleZeroBtn.addEventListener("click", () => {
+    state.scaleGrossVal = 0;
+    state.scaleTareVal = 0;
+    el.scaleGrossInput.value = 0;
+    el.scaleTareInput.value = 0;
+    saveState();
+    renderScaleModule();
+    showToast("電子磅秤已歸零");
+  });
+
+  el.scaleClearTareBtn.addEventListener("click", () => {
+    state.scaleTareVal = 0;
+    el.scaleTareInput.value = 0;
+    saveState();
+    renderScaleModule();
+    showToast("已清除皮重");
+  });
+
+  el.scaleSyncUwBtn.addEventListener("click", () => {
+    const m = getMetrics();
+    if (!m.valid) {
+      showToast("上方基準數值無效，請先確認設定");
+      return;
+    }
+    state.scaleUwG = Number(m.unitWeightGrams.toFixed(4));
+    el.scaleUwInput.value = state.scaleUwG;
+    saveState();
+    renderScaleModule();
+    showToast(`已同步基準單重：${fmt(state.scaleUwG, 3)} G/件`);
+  });
+
+  el.scaleRecordBtn.addEventListener("click", () => {
+    const m = getMetrics();
+    const s = getScaleMetrics();
+    if (!s.validUw || s.netG < 0) return;
+    const diff = s.pcs - m.nominalQty;
+    const now = new Date();
+    const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+    state.records.unshift({
+      time: timeStr,
+      note: `電子磅秤 (${fmt(s.uwG, 3)} g/件)`,
+      gross: s.gross,
+      net: s.net,
+      qty: s.pcs,
+      diff,
+      unitLabel: state.scaleUnit,
+      exact: false
+    });
+    saveState();
+    renderAll();
+    showToast(`已記秤加入紀錄：${s.pcs} 件`);
+  });
+
+  el.scaleCopyBtn.addEventListener("click", () => {
+    const s = getScaleMetrics();
+    const text = `電子磅秤｜毛重 ${s.gross.toFixed(s.dec)} ${s.unitUpper}｜皮重 ${s.tare.toFixed(s.dec)} ${s.unitUpper}｜淨重 ${s.net.toFixed(s.dec)} ${s.unitUpper}｜單重 ${s.uwG.toFixed(3)} G/件｜計數 ${s.validUw ? s.pcs : "—"} 件`;
+    copyText(text);
+  });
+
+  el.scaleConnectBtn.addEventListener("click", () => {
+    connectScaleSerial();
+  });
+
+  // Init
+  syncInputsFromState();
+  renderAll();
+})();
+</script>
+</body>
+</html>
