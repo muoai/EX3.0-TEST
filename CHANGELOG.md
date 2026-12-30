@@ -1,16 +1,19 @@
 # Changelog
 
-本專案依循 [Semantic Versioning](https://semver.org/lang/zh-TW/) 與 `EX3.0` 階段式演進紀錄格式。
+本專案依循 Semantic Versioning 與 S0–S5 階段式演進紀錄。
+
+## [Unreleased]
+
+### Changed
+- 將專案首頁整理為標準根目錄 `README.md`，開發報告索引移至 `docs/AI-DEVELOPMENT-REPORT/`。
+- 將架構、基線、資料格式、安全、測試與路線圖文件集中至 `docs/`。
+- 將檢查腳本、契約測試及 GitHub Actions 工作流程移至標準目錄。
+- 修正文件與實際目錄結構不一致的問題。
+
+### Preserved
+- 原始 V0.1.0 HTML、LICENSE、SHA-256 基線與 localStorage Key 不變。
+- 保持純離線、零外部執行期依賴原則。
 
 ## [0.1.0] - 2026-12-30（S0-FOUNDATION）
-
-### Added
-- 建立 `EX3.0-TEST` 獨立倉庫基石結構與工程治理文件。
-- 新增 `AGENTS.md`、`CONTRIBUTING.md`、`SECURITY.md`、`VERSION.json`、`package.json`。
-- 新增 `.editorconfig`、`.gitattributes`、`.gitignore` 與 `.github/` 模板及 `quality.yml` CI 工作流（Node.js 20 / 22）。
-- 新增 `docs/` 完整基線文件：`ARCHITECTURE.md`、`BASELINE_MANIFEST.json`、`DATA_FORMAT.md`、`MODULE_INVENTORY.md`、`SECURITY_BASELINE.md`、`TEST_PLAN.md`、`ROADMAP.md`、`AI-DEVELOPMENT-REPORT/README.md`。
-- 新增零依賴靜態檢查腳本 `scripts/check-html.mjs` 與契約測試 `tests/baseline-contracts.test.js`。
-
-### Unchanged
-- `EX3.0-盤點磅秤工具V0.1.0.html` 原樣保留（SHA-256：`a98cfe4c4fbb337ab7568be869fad04556d5ed9a1d98a12e0abd4e61682cc012`）。
-- `LICENSE`（CC0-1.0）原樣保留。
+- 建立 EX3.0-TEST 獨立倉庫基石、工程治理文件、靜態檢查與契約測試。
+- 原始 HTML 與 CC0-1.0 LICENSE 原樣保留。
