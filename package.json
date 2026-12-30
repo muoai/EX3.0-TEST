@@ -1,0 +1,19 @@
+{
+  "name": "ex3-test-inventory-scale",
+  "version": "0.1.0",
+  "private": true,
+  "description": "EX3.0-盤點磅秤工具（純離線單檔 HTML 倉庫基石與自動化檢查）",
+  "license": "CC0-1.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/muoai/EX3.0-TEST.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check:html": "node scripts/check-html.mjs",
+    "test": "node --test tests/baseline-contracts.test.js",
+    "check": "npm run check:html && npm test"
+  }
+}

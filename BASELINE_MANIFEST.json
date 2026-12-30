@@ -1,0 +1,34 @@
+{
+  "repository": "https://github.com/muoai/EX3.0-TEST",
+  "branch": "main",
+  "upstreamCommit": "b7a03abea26131bee19db8947ff448ee9b6049fa",
+  "capturedAt": "2026-12-30",
+  "files": [
+    {
+      "path": "EX3.0-盤點磅秤工具V0.1.0.html",
+      "bytes": 89135,
+      "lines": 2678,
+      "sha256": "a98cfe4c4fbb337ab7568be869fad04556d5ed9a1d98a12e0abd4e61682cc012"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 7048,
+      "lines": 121,
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+    }
+  ],
+  "staticMetrics": {
+    "externalUrls": 0,
+    "scriptTags": 1,
+    "internalFunctions": 24,
+    "getElementByIdRefs": 102,
+    "duplicateDomIds": 0,
+    "missingDomIds": 0,
+    "hasCspMeta": false,
+    "innerHtmlAssignments": 14,
+    "jsonParseCalls": 2,
+    "navigatorSerialCalls": 1,
+    "csvExportMimeMatches": 1,
+    "storageKey": "weight_qty_converter_state_v1"
+  }
+}

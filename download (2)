@@ -1,0 +1,21 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node / Temp / Test artifacts
+node_modules/
+npm-debug.log*
+*.log
+tmp/
+.cache/
+coverage/
+
+# Local backups & archives
+*.bak
+*.tmp
+dist/*.tmp
