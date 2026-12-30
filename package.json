@@ -13,7 +13,9 @@
   },
   "scripts": {
     "check:html": "node scripts/check-html.mjs",
-    "test": "node --test tests/baseline-contracts.test.js",
-    "check": "npm run check:html && npm test"
+    "baseline": "node scripts/baseline.mjs",
+    "baseline:update": "node scripts/baseline.mjs --update",
+    "test": "node --test",
+    "check": "npm run check:html && npm run baseline && npm test"
   }
 }

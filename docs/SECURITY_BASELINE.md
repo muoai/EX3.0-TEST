@@ -19,6 +19,8 @@
 
 ## 2. S1 安全強化優先清單
 
+已重現的缺陷見 [KNOWN_ISSUES.md](KNOWN_ISSUES.md)。
+
 1. 加入嚴格離線 CSP：
    `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none';`
 2. 建立集中式 Validator：欄位白名單、列舉檢查、數值上下界、字串長度上限、控制字元清除，以及遞迴阻擋 `__proto__`、`constructor`、`prototype`。

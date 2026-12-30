@@ -12,11 +12,15 @@
    - 驗證無 `eval()`、`new Function()`、`document.write()` 與原生 `alert/confirm/prompt`。
    - 輸出 CSP 與 `innerHTML` 狀態稽核資訊（S0 階段視為基線提醒，S1 起將改為強制阻擋）。
 2. **`tests/baseline-contracts.test.js`**（`node --test`）
-   - 驗證 `EX3.0-盤點磅秤工具V0.1.0.html` 與 `LICENSE` 的 SHA-256、位元組數與行數符合 `VERSION.json` 與 `docs/BASELINE_MANIFEST.json`。
+   - 驗證 `EX3.0-盤點磅秤工具V0.1.0.html` 與 `LICENSE` 的 SHA-256與入口檔位元組數符合 `VERSION.json` 與 `docs/BASELINE_MANIFEST.json`。
    - 驗證 `STORAGE_KEY === "weight_qty_converter_state_v1"`。
    - 驗證 `UNIT_META` 四大單位換算倍率（`kg`/`g`/`catty`/`lb`）。
    - 驗證 `DEFAULT_STATE` 核心預設值與 `isUnlocked = false` 預設鎖定。
    - 驗證 24 個核心內部函式簽名存在。
+3. **`scripts/baseline.mjs`**：核對雜湊、位元組數、行數與靜態指標。
+4. **`tests/behavior.test.js`**：在最小 DOM 模擬中執行主程式，驗證換算、解析與持久化。
+5. **`tests/known-issues.test.js`**：以 `todo` 追蹤 [已知問題](KNOWN_ISSUES.md)，不阻擋 CI。
+6. **`tests/repo-consistency.test.js`**：版本號、Markdown 連結、函式行號與問題編號一致性。
 
 ## 2. 人工實機驗證（`MANUAL_PENDING`）
 

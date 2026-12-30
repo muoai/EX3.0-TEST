@@ -9,4 +9,6 @@
 | [SECURITY_BASELINE.md](SECURITY_BASELINE.md) | 安全現況及 S1 待辦 |
 | [TEST_PLAN.md](TEST_PLAN.md) | 自動化與人工測試計畫 |
 | [ROADMAP.md](ROADMAP.md) | S0–S5 持續精進路線圖 |
+| [DEVELOPMENT.md](DEVELOPMENT.md) | 指令、測試分層與變更步驟 |
+| [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | 已重現、待修復的缺陷 |
 | [AI-DEVELOPMENT-REPORT/](AI-DEVELOPMENT-REPORT/README.md) | 開發與驗收證據 |

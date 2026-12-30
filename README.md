@@ -20,7 +20,9 @@
 ```bash
 npm run check
 ```
-個別執行：`npm run check:html`、`npm test`。
+個別執行：`npm run check:html`、`npm run baseline`、`npm test`。修改前請先看 [持續精進工作流程](docs/DEVELOPMENT.md) 與 [已知問題](docs/KNOWN_ISSUES.md)。
+
+> **注意**：盤點紀錄若混用 kg 與 g，目前的合計列不正確（KI-001）。
 
 ## 目錄導覽
 ```text
@@ -32,12 +34,22 @@ npm run check
 │   ├── ARCHITECTURE.md
 │   ├── BASELINE_MANIFEST.json
 │   ├── DATA_FORMAT.md
+│   ├── DEVELOPMENT.md
+│   ├── KNOWN_ISSUES.md
 │   ├── MODULE_INVENTORY.md
 │   ├── ROADMAP.md
 │   ├── SECURITY_BASELINE.md
 │   └── TEST_PLAN.md
-├── scripts/check-html.mjs
-├── tests/baseline-contracts.test.js
+├── scripts/
+│   ├── baseline.mjs
+│   ├── check-html.mjs
+│   └── lib/baseline.js
+├── tests/
+│   ├── helpers/load-app.js
+│   ├── baseline-contracts.test.js
+│   ├── behavior.test.js
+│   ├── known-issues.test.js
+│   └── repo-consistency.test.js
 ├── EX3.0-盤點磅秤工具V0.1.0.html
 ├── AGENTS.md
 ├── CHANGELOG.md
@@ -70,6 +82,8 @@ npm run check
 - [安全基線](docs/SECURITY_BASELINE.md)
 - [測試計畫](docs/TEST_PLAN.md)
 - [持續精進路線圖](docs/ROADMAP.md)
+- [持續精進工作流程](docs/DEVELOPMENT.md)
+- [已知問題](docs/KNOWN_ISSUES.md)
 - [開發與驗收報告](docs/AI-DEVELOPMENT-REPORT/README.md)
 - [變更紀錄](CHANGELOG.md)
 - [貢獻指南](CONTRIBUTING.md)

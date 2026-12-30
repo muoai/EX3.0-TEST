@@ -24,7 +24,7 @@
 - 應用程式：依 ROADMAP 階段與明確變更計畫進行。
 
 ## 必要驗證
-提交前執行 `npm run check`。不得將靜態檢查等同完整功能驗收。實體 Web Serial、列印及特定瀏覽器操作須保留 `MANUAL_PENDING`，直到實際驗證完成。
+提交前執行 `npm run check`（流程見 `docs/DEVELOPMENT.md`，缺陷見 `docs/KNOWN_ISSUES.md`）。不得將靜態檢查等同完整功能驗收。實體 Web Serial、列印及特定瀏覽器操作須保留 `MANUAL_PENDING`，直到實際驗證完成。
 
 ## 演進順序
 依 `docs/ROADMAP.md` 推進 S0 基礎、S1 安全、S2 模組化、S3 測試、S4 治理與 S5 發佈。每階段須有變更範圍、測試證據及回復策略。

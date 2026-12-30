@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: [20, 22]
+        node: [18, 20, 22]
 
     steps:
       - name: Checkout repository
@@ -26,5 +26,5 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
 
-      - name: Run HTML check & contract tests
+      - name: Run HTML check, baseline & tests
         run: npm run check

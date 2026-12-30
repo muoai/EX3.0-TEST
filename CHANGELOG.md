@@ -4,7 +4,13 @@
 
 ## [Unreleased]
 
+### Added
+- 零依賴行為測試（直接執行入口 HTML 的腳本）與文件一致性測試。
+- `npm run baseline`／`baseline:update`：基線核對與重算。
+- `docs/KNOWN_ISSUES.md`（KI-001～004）與 `docs/DEVELOPMENT.md`。
+
 ### Changed
+- `npm run check` 納入基線核對；CI 增加 Node 18。
 - 將專案首頁整理為標準根目錄 `README.md`，開發報告索引移至 `docs/AI-DEVELOPMENT-REPORT/`。
 - 將架構、基線、資料格式、安全、測試與路線圖文件集中至 `docs/`。
 - 將檢查腳本、契約測試及 GitHub Actions 工作流程移至標準目錄。
